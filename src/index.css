@@ -1,0 +1,11 @@
+@import "tailwindcss";
+
+/* Hide scrollbar but keep scroll functionality */
+.hide-scrollbar {
+  overflow-y: auto; /* or scroll */
+  scrollbar-width: none; /* Firefox */
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none; /* Chrome, Safari */
+}

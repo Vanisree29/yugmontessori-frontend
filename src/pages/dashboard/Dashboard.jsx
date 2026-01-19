@@ -181,11 +181,13 @@ export default function Dashboard() {
     <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-purple-50">
       <div className=" mx-auto">
         {/* Main Grid Layout */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 xl:grid-cols-3 gap-4 px-3 sm:px-4">
           {/* Left Column - Student Focus */}
-          <div className="lg:col-span-2 space-y-4">
+          {/* <div className="lg:col-span-2 space-y-4"> */}
+          <div className="xl:col-span-2 space-y-4">
             {/* Student Stats */}
-            <div className="grid grid-cols-2 gap-3">
+            {/* <div className="grid grid-cols-2 gap-3"> */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <StatCard
                 id="students"
                 title="Total Students"
@@ -211,7 +213,7 @@ export default function Dashboard() {
                 <h2 className="text-lg font-bold text-gray-800 mb-2">
                   Student Gender Distribution
                 </h2>
-                <ResponsiveContainer width="100%" height={180}>
+                <ResponsiveContainer width="100%" height={220}>
                   <PieChart>
                     <Pie
                       data={studentGenderData}
@@ -252,7 +254,8 @@ export default function Dashboard() {
                 <h2 className="text-lg font-bold text-gray-800 mb-3">
                   Quick Actions
                 </h2>
-                <div className="grid grid-cols-2 gap-2">
+                {/* <div className="grid grid-cols-2 gap-2"> */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {quickActions.map((action) => {
                     const Icon = action.icon;
                     return (
@@ -278,7 +281,7 @@ export default function Dashboard() {
                   Student Monthly Attendance (%)
                 </h2>
               </div>
-              <ResponsiveContainer width="100%" height={200}>
+              <ResponsiveContainer width="100%" height={250}>
                 <LineChart data={data.data.monthlyAttendance}>
                   <CartesianGrid strokeDasharray="3 3" stroke="#f0f0f0" />
                   <XAxis
@@ -306,8 +309,11 @@ export default function Dashboard() {
           </div>
 
           {/* Right Column - Secondary Info */}
-          <div className="space-y-4 relative z-10">
-            <div className="h-full flex pt-20 font-semibold text-lg justify-center absolute w-full rounded-lg backdrop-blur-md z-10 ">
+          <div className="space-y-4 relative">
+            {/* If staff analytics needed then this in mobile devices if not neede below one */}
+            {/* <div className="h-full flex pt-20 font-semibold text-lg justify-center absolute w-full rounded-lg backdrop-blur-md z-10 "> */}
+
+            <div className="hidden xl:flex absolute inset-0 items-center justify-center font-semibold text-lg backdrop-blur-md z-10 rounded-lg">
               <div>Staff Analytics Coming Soon</div>
             </div>
 

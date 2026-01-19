@@ -15,38 +15,45 @@ import {
 } from "lucide-react";
 import { useTeachers } from "../../hooks/use.admin";
 import { useNavigate } from "react-router-dom";
+import { deleteTeacher } from "../../services/admin.service";
+import { toast } from "react-hot-toast";
 
-// Custom debounce hook for optimized filtering
+// Custom debounce hook
 const useDebounce = (value, delay = 500) => {
   const [debouncedValue, setDebouncedValue] = useState(value);
 
   useEffect(() => {
-    const handler = setTimeout(() => {
-      setDebouncedValue(value);
-    }, delay);
-
-    return () => {
-      clearTimeout(handler);
-    };
+    const handler = setTimeout(() => setDebouncedValue(value), delay);
+    return () => clearTimeout(handler);
   }, [value, delay]);
 
   return debouncedValue;
 };
 
-// Delete Confirmation Modal
+// Delete Confirmation Modal Component
 const DeleteModal = ({ teacher, isOpen, onClose, onConfirm }) => {
   const [employeeId, setEmployeeId] = useState("");
   const [isDeleting, setIsDeleting] = useState(false);
 
   const isValid = employeeId === teacher?.employeeId;
 
+  useEffect(() => {
+    if (!isOpen) setEmployeeId("");
+  }, [isOpen]);
+
   const handleConfirm = async () => {
     if (!isValid) return;
+
     setIsDeleting(true);
-    await onConfirm(teacher);
-    setIsDeleting(false);
-    setEmployeeId("");
-    onClose();
+    try {
+      await onConfirm(teacher);
+      setEmployeeId("");
+      onClose();
+    } catch (error) {
+      console.error("Delete error:", error);
+    } finally {
+      setIsDeleting(false);
+    }
   };
 
   const handleClose = () => {
@@ -54,20 +61,14 @@ const DeleteModal = ({ teacher, isOpen, onClose, onConfirm }) => {
     onClose();
   };
 
-  useEffect(() => {
-    if (!isOpen) {
-      setEmployeeId("");
-    }
-  }, [isOpen]);
-
   if (!isOpen || !teacher) return null;
 
   return (
-    <div className="fixed inset-0 bg-black/40 bg-opacity-50 flex items-center justify-center z-50 p-4">
-      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full animate-in">
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full">
         {/* Header */}
         <div className="flex items-start gap-3 p-5 border-b border-gray-200">
-          <div className="shrink-0 w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+          <div className="w-10 h-10 rounded-full bg-red-100 flex items-center justify-center shrink-0">
             <AlertTriangle className="h-5 w-5 text-red-600" />
           </div>
           <div className="flex-1">
@@ -78,7 +79,8 @@ const DeleteModal = ({ teacher, isOpen, onClose, onConfirm }) => {
           </div>
           <button
             onClick={handleClose}
-            className="shrink-0 p-1 hover:bg-gray-100 rounded transition-colors"
+            className="p-1 hover:bg-gray-100 rounded transition-colors shrink-0"
+            aria-label="Close modal"
           >
             <X className="h-5 w-5 text-gray-500" />
           </button>
@@ -166,13 +168,28 @@ const DeleteModal = ({ teacher, isOpen, onClose, onConfirm }) => {
   );
 };
 
-// Memoized Teacher Card component
-const TeacherCard = memo(({ teacher, onDelete, formatDate, formatSalary }) => {
-  const navigate = useNavigate();
+// Teacher Card Component
+const TeacherCard = memo(({ teacher, onDelete, onEdit }) => {
+  const formatDate = (dateString) => {
+    return new Date(dateString).toLocaleDateString("en-US", {
+      year: "numeric",
+      month: "short",
+      day: "numeric",
+    });
+  };
+
+  const formatSalary = (amount) => {
+    return new Intl.NumberFormat("en-IN", {
+      style: "currency",
+      currency: "INR",
+      maximumFractionDigits: 0,
+    }).format(amount);
+  };
+
   return (
     <div className="bg-white rounded-lg shadow hover:shadow-lg transition-shadow border border-gray-200">
       <div className="p-4">
-        {/* Top Row: Image + Basic Info + Actions */}
+        {/* Header: Image + Info + Actions */}
         <div className="flex gap-3 mb-3">
           <img
             src={teacher.image}
@@ -201,7 +218,7 @@ const TeacherCard = memo(({ teacher, onDelete, formatDate, formatSalary }) => {
 
           <div className="flex flex-col gap-1">
             <button
-              onClick={() => navigate("/teachers/add?id=" + teacher.id)}
+              onClick={() => onEdit(teacher.id)}
               className="p-1.5 hover:bg-gray-100 rounded transition-colors"
               title="Edit"
               aria-label={`Edit ${teacher.name}`}
@@ -239,7 +256,7 @@ const TeacherCard = memo(({ teacher, onDelete, formatDate, formatSalary }) => {
               </div>
               <div className="flex items-center gap-1.5 text-gray-600">
                 <Briefcase className="h-3.5 w-3.5 shrink-0" />
-                <span>{teacher.classes.length} Classes</span>
+                <span>{teacher.classes?.length || 0} Classes</span>
               </div>
             </>
           )}
@@ -254,7 +271,7 @@ const TeacherCard = memo(({ teacher, onDelete, formatDate, formatSalary }) => {
             </span>
           </div>
           <div className="flex flex-wrap gap-1">
-            {teacher.subjects.map((subject, index) => (
+            {teacher.subjects?.map((subject, index) => (
               <span
                 key={index}
                 className="px-2 py-0.5 bg-gray-100 text-gray-700 rounded text-xs"
@@ -271,50 +288,89 @@ const TeacherCard = memo(({ teacher, onDelete, formatDate, formatSalary }) => {
 
 TeacherCard.displayName = "TeacherCard";
 
+// Filter Bar Component
+const FilterBar = ({
+  filters,
+  onFilterChange,
+  onClearFilters,
+  hasActiveFilters,
+}) => (
+  <div className="bg-white rounded-lg shadow border border-gray-200 p-4">
+    <div className="flex items-center justify-between mb-3">
+      <div className="flex items-center gap-2">
+        <Search className="h-5 w-5 text-gray-500" />
+        <h2 className="text-base font-semibold text-gray-800">
+          Filter Teachers
+        </h2>
+      </div>
+      {hasActiveFilters && (
+        <button
+          onClick={onClearFilters}
+          className="flex items-center gap-1 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded transition-colors"
+          aria-label="Clear all filters"
+        >
+          <X className="h-4 w-4" />
+          Clear All
+        </button>
+      )}
+    </div>
+
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
+      <input
+        type="text"
+        value={filters.name}
+        onChange={(e) => onFilterChange("name", e.target.value)}
+        placeholder="Search by name"
+        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+      />
+      <input
+        type="text"
+        value={filters.employeeId}
+        onChange={(e) => onFilterChange("employeeId", e.target.value)}
+        placeholder="Search by employee ID"
+        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+      />
+      <input
+        type="text"
+        value={filters.phone}
+        onChange={(e) => onFilterChange("phone", e.target.value)}
+        placeholder="Search by phone"
+        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+      />
+      <input
+        type="text"
+        value={filters.subject}
+        onChange={(e) => onFilterChange("subject", e.target.value)}
+        placeholder="Search by subject"
+        className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
+      />
+    </div>
+  </div>
+);
+
+// Main Component
 export default function Teachers() {
+  const navigate = useNavigate();
   const [filters, setFilters] = useState({
     name: "",
     employeeId: "",
     phone: "",
     subject: "",
   });
-
   const [deleteModal, setDeleteModal] = useState({
     isOpen: false,
     teacher: null,
   });
 
-  const debouncedFilters = useDebounce(filters, 500);
+  const debouncedFilters = useDebounce(filters);
   const { data: teachers, isLoading } = useTeachers(1, 100, debouncedFilters);
-
-  const formatDate = useCallback((dateString) => {
-    const date = new Date(dateString);
-    return date.toLocaleDateString("en-US", {
-      year: "numeric",
-      month: "short",
-      day: "numeric",
-    });
-  }, []);
-
-  const formatSalary = useCallback((amount) => {
-    return new Intl.NumberFormat("en-IN", {
-      style: "currency",
-      currency: "INR",
-      maximumFractionDigits: 0,
-    }).format(amount);
-  }, []);
 
   const handleFilterChange = useCallback((field, value) => {
     setFilters((prev) => ({ ...prev, [field]: value }));
   }, []);
 
   const clearFilters = useCallback(() => {
-    setFilters({
-      name: "",
-      employeeId: "",
-      phone: "",
-      subject: "",
-    });
+    setFilters({ name: "", employeeId: "", phone: "", subject: "" });
   }, []);
 
   const hasActiveFilters = useMemo(
@@ -327,25 +383,33 @@ export default function Teachers() {
     [filters, debouncedFilters]
   );
 
-  const teachersCount = useMemo(
-    () => teachers?.data?.length || 0,
-    [teachers?.data?.length]
-  );
-
-  const totalCount = useMemo(
-    () => teachers?.pagination?.total || 0,
-    [teachers?.pagination?.total]
-  );
+  const teachersCount = teachers?.data?.length || 0;
+  const totalCount = teachers?.pagination?.total || 0;
 
   const handleDelete = useCallback((teacher) => {
     setDeleteModal({ isOpen: true, teacher });
   }, []);
 
+  const handleEdit = useCallback(
+    (teacherId) => {
+      navigate(`/teachers/add?id=${teacherId}`);
+    },
+    [navigate]
+  );
+
   const handleDeleteConfirm = useCallback(async (teacher) => {
-    console.log("Deleting teacher:", teacher);
-    // Simulate API call
-    await new Promise((resolve) => setTimeout(resolve, 1000));
-    // TODO: Implement actual delete API call
+    return new Promise((resolve, reject) => {
+      deleteTeacher(teacher.id, {
+        onSuccess: () => {
+          toast.success("Teacher deleted successfully");
+          resolve();
+        },
+        onError: (error) => {
+          toast.error("Failed to delete teacher");
+          reject(error);
+        },
+      });
+    });
   }, []);
 
   const handleCloseModal = useCallback(() => {
@@ -354,60 +418,17 @@ export default function Teachers() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <div className=" mx-auto">
-        {/* Filters Section */}
-        <div className="bg-white rounded-lg shadow border border-gray-200 p-4 mb-4">
-          <div className="flex items-center justify-between mb-3">
-            <div className="flex items-center gap-2">
-              <Search className="h-5 w-5 text-gray-500" />
-              <h2 className="text-base font-semibold text-gray-800">
-                Filter Teachers
-              </h2>
-            </div>
-            {hasActiveFilters && (
-              <button
-                onClick={clearFilters}
-                className="flex items-center gap-1 px-3 py-1.5 text-sm text-red-600 hover:bg-red-50 rounded transition-colors"
-                aria-label="Clear all filters"
-              >
-                <X className="h-4 w-4" />
-                Clear All
-              </button>
-            )}
-          </div>
+      <div className="mx-auto">
+        {/* Filters */}
+        <div className="mb-4">
+          <FilterBar
+            filters={filters}
+            onFilterChange={handleFilterChange}
+            onClearFilters={clearFilters}
+            hasActiveFilters={hasActiveFilters}
+          />
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-            <input
-              type="text"
-              value={filters.name}
-              onChange={(e) => handleFilterChange("name", e.target.value)}
-              placeholder="Search by name"
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
-            />
-            <input
-              type="text"
-              placeholder="Search by employee ID"
-              value={filters.employeeId}
-              onChange={(e) => handleFilterChange("employeeId", e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
-            />
-            <input
-              type="text"
-              placeholder="Search by phone"
-              value={filters.phone}
-              onChange={(e) => handleFilterChange("phone", e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
-            />
-            <input
-              type="text"
-              placeholder="Search by subject"
-              value={filters.subject}
-              onChange={(e) => handleFilterChange("subject", e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-gray-400"
-            />
-          </div>
-
-          <div className="mt-3 text-sm text-gray-600">
+          <div className="mt-3 text-sm text-gray-600 px-1">
             Showing <span className="font-semibold">{teachersCount}</span> of{" "}
             <span className="font-semibold">{totalCount}</span> teachers
             {isFiltering && (
@@ -418,27 +439,27 @@ export default function Teachers() {
           </div>
         </div>
 
-        {/* Teachers Grid */}
+        {/* Loading State */}
         {isLoading ? (
           <div className="flex items-center justify-center min-h-[400px]">
             <Loader2 className="h-8 w-8 animate-spin text-gray-600" />
           </div>
         ) : (
           <>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
-              {teachers?.data.map((teacher) => (
-                <TeacherCard
-                  key={teacher.id}
-                  teacher={teacher}
-                  onDelete={handleDelete}
-                  formatDate={formatDate}
-                  formatSalary={formatSalary}
-                />
-              ))}
-            </div>
-
-            {/* Empty State */}
-            {teachers?.data?.length === 0 && (
+            {/* Teachers Grid */}
+            {teachersCount > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+                {teachers.data.map((teacher) => (
+                  <TeacherCard
+                    key={teacher.id}
+                    teacher={teacher}
+                    onDelete={handleDelete}
+                    onEdit={handleEdit}
+                  />
+                ))}
+              </div>
+            ) : (
+              /* Empty State */
               <div className="text-center py-16 bg-white rounded-lg shadow">
                 <BookOpen className="h-16 w-16 text-gray-300 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-gray-600 mb-2">

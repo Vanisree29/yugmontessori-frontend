@@ -238,10 +238,10 @@ const AddStudent = () => {
   }
 
   return (
-    <div className="min-h-screen">
-      <div className="m-4">
+    <div className="min-h-screen bg-gray-50 overflow-x-hidden">
+      <div className="px-3 sm:px-6 lg:px-8 py-4 max-w-full">
         <div className="mb-4">
-          <p className="text-2xl font-bold text-gray-900">
+          <p className="text-xl sm:text-2xl font-bold text-gray-900">
             {id ? "Edit Student" : "Add New Student"}
           </p>
           <p className="text-sm text-gray-600 mt-1">
@@ -253,7 +253,7 @@ const AddStudent = () => {
 
         {/* Stepper */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-100 p-3 mb-3">
-          <div className="flex items-center justify-between">
+          <div className="flex items-start justify-between">
             {steps.map((step, index) => (
               <div key={index} className="flex items-center flex-1">
                 <div className="flex flex-col items-center flex-1">
@@ -339,6 +339,7 @@ const AddStudent = () => {
                       type="date"
                       value={formData.dateOfBirth}
                       onChange={handleInputChange}
+                      required
                     />
                     <div className="flex flex-col space-y-1.5">
                       <label className="text-sm font-medium text-gray-700">

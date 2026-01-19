@@ -76,6 +76,7 @@ export const getTeachers = async (page, limit, filters = {}) => {
   return res.data;
 };
 
+
 export const getStudent = async (id) => {
   try {
     const res = await api.get(`/api/admin/student/${id}`);
@@ -99,6 +100,17 @@ export const getTeacher = async (id) => {
 export const deleteStudent = async (id) => {
   try {
     const res = await api.delete(`/api/admin/student/${id}`);
+    return res.data;
+  } catch (error) {
+    console.log(error);
+    return error;
+  }
+};
+
+// Delete teacher
+export const deleteTeacher = async (id) => {
+  try {
+    const res = await api.delete(`/api/admin/teacher/${id}`);
     return res.data;
   } catch (error) {
     console.log(error);

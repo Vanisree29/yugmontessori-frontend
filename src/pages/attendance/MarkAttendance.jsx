@@ -65,7 +65,7 @@ export default function MarkAttendance() {
     const attendancePayload = students.map((student) => ({
       studentId: student.id,
       classId: data?.data?.classId,
-      teacherId: user.id,
+      teacherId: user.userId,
       date: new Date().toISOString(),
       status: attendance[student.id] ? "PRESENT" : "ABSENT",
     }));

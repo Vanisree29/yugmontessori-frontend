@@ -103,10 +103,10 @@ export default function Signup() {
 
       toast.success("Password set successfully");
       localStorage.setItem("user", JSON.stringify(res.user));
-      localStorage.setItem("token", JSON.stringify(res.token));
+      localStorage.setItem("token", res.token);
 
       setTimeout(() => {
-        setLoading(false); 
+        setLoading(false);
         window.location.href = "/";
       }, [2000]);
     } catch (error) {

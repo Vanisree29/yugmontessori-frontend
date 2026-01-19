@@ -19,6 +19,7 @@ import {
   updateSchedule,
   toggleLoginAccess,
   getDashboard,
+  deleteTeacher,
 } from "../services/admin.service";
 import { queryKeys } from "../constants/queryKeys";
 
@@ -140,6 +141,17 @@ export const useRegisterTeacher = () => {
   const queryClient = useQueryClient();
   return useMutation({
     mutationFn: registerTeacher,
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: queryKeys.teachers.all });
+    },
+  });
+};
+
+// delete teacher
+export const useDeleteTeacher = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteTeacher,
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: queryKeys.teachers.all });
     },

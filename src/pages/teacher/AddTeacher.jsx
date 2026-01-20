@@ -67,11 +67,6 @@ export default function AddTeacher() {
       });
     }
   }, [id, teacherData]);
-<<<<<<< HEAD
-  console.log(formData.image);
-=======
-
->>>>>>> 974c943 (Haneesh changes)
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));

@@ -445,16 +445,13 @@ export default function ClassSchedule() {
   }
 
   return (
-    <div
-      className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 px-1 sm:px-0
-     overflow-x-auto w-[94vw]"
-    >
-      <div className=" mx-auto space-y-4">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100 ">
+      <div className="max-w-full mx-auto space-y-4">
         {/* Header */}
-        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
+        <div className="bg-white hidden sm:block rounded-xl shadow-sm border border-gray-200 p-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             {/* LEFT SECTION */}
-            <div className="flex-1">
+            <div className="flex-1 ">
               <p className="text-xl font-bold text-gray-900 flex items-center gap-2">
                 <Calendar className="h-6 w-6 text-purple-600" />
                 Class Schedule
@@ -619,17 +616,17 @@ export default function ClassSchedule() {
 
         {/* Schedule Table */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto md:overflow-x-visible">
-            <table className="w-full min-w-[900px] md:min-w-0">
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[900px] lg:min-w-0 lg:table-fixed">
               <thead>
                 <tr className="bg-gradient-to-r from-purple-50 to-indigo-50">
-                  <th className="sticky left-0 z-10 bg-gradient-to-r from-purple-50 to-indigo-50 border-r border-b border-gray-200 px-4 py-3 text-left text-sm font-bold text-gray-800 min-w-[120px]">
+                  <th className="sticky left-0 z-10 bg-gradient-to-r from-purple-50 to-indigo-50 border-r border-b border-gray-200 px-4 py-3 text-left text-sm font-bold text-gray-800 w-40 lg:w-auto">
                     Period
                   </th>
                   {config.weekDays.map((day) => (
                     <th
                       key={day}
-                      className="border-r border-b border-gray-200 px-3 py-3 text-center text-sm font-bold text-gray-800 min-w-[140px]"
+                      className="border-r border-b border-gray-200 px-3 py-3 text-center text-sm font-bold text-gray-800"
                     >
                       <div>{day.slice(0, 3)}</div>
                     </th>

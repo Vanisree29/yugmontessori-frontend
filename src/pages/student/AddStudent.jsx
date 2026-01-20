@@ -204,7 +204,7 @@ const AddStudent = () => {
         toast.success(
           id
             ? "Student updated successfully!"
-            : "Student registration submitted successfully!"
+            : "Student registration submitted successfully!",
         );
         navigate("/students");
       },
@@ -239,8 +239,8 @@ const AddStudent = () => {
 
   return (
     <div className="min-h-screen bg-gray-50 overflow-x-hidden">
-      <div className="px-3 sm:px-6 lg:px-8 py-4 max-w-full">
-        <div className="mb-4">
+      <div className="">
+        <div className="mb-2 px-3">
           <p className="text-xl sm:text-2xl font-bold text-gray-900">
             {id ? "Edit Student" : "Add New Student"}
           </p>

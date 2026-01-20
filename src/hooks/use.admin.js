@@ -20,6 +20,7 @@ import {
   toggleLoginAccess,
   getDashboard,
   deleteTeacher,
+  deleteSubject,
 } from "../services/admin.service";
 import { queryKeys } from "../constants/queryKeys";
 
@@ -172,6 +173,18 @@ export const useAddSubject = () => {
   return useMutation({
     mutationFn: addSubject,
     onSuccess: (_, { classId }) => {
+      queryClient.invalidateQueries({
+        queryKey: queryKeys.subjects.class(classId),
+      });
+    },
+  });
+};
+
+export const useDeleteSubject = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: deleteSubject,
+    onSuccess: (_, { subjectId, classId }) => {
       queryClient.invalidateQueries({
         queryKey: queryKeys.subjects.class(classId),
       });

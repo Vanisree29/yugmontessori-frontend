@@ -135,7 +135,7 @@ export const addSubject = async (data) => {
 
 export const deleteSubject = async (id) => {
   try {
-    const res = await api.delete(`/api/admin/subject`);
+    const res = await api.delete(`/api/admin/subject/${id}`);
     return res.data;
   } catch (error) {
     console.log(error);

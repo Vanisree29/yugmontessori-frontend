@@ -682,7 +682,7 @@ export const getMenuByRole = (role) => {
     parent: parentMenu,
   };
 
-  return menus[role.toLowerCase()] || [];
+  return menus[role?.toLowerCase()] || [];
 };
 
 // Export default for easy import

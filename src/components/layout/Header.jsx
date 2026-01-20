@@ -2,6 +2,8 @@ import { Menu, Search, User, X, Bell } from "lucide-react";
 import { useState, useMemo, useEffect } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { getMenuByRole } from "../../constants/sidebar";
+import { getUser } from "../../services/auth.service";
+import toast from "react-hot-toast";
 
 export default function Header({
   onMenuClick,
@@ -11,9 +13,20 @@ export default function Header({
   const [searchValue, setSearchValue] = useState("");
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const user = getUser();
+  const navigate = useNavigate();
+
+  useEffect(() => {
+    if (!user) {
+      navigate("/auth/login");
+    }
+  }, []);
+
+  if (!user) {
+    return null; // or a spinner
+  }
 
   const location = useLocation();
-  const navigate = useNavigate();
 
   // Close menus on route change
   useEffect(() => {
@@ -24,7 +37,7 @@ export default function Header({
   // Get page title/subtitle from sidebar config
   const getPageInfo = useMemo(() => {
     const currentPath = location.pathname;
-    const menu = getMenuByRole(userRole);
+    const menu = getMenuByRole(user?.role);
 
     const findInMenu = (items) => {
       for (const item of items) {
@@ -49,7 +62,7 @@ export default function Header({
         subtitle: "Welcome back",
       }
     );
-  }, [location.pathname, userRole]);
+  }, [location.pathname, user?.role]);
 
   return (
     // <div className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 sticky top-0 z-10">
@@ -139,7 +152,7 @@ export default function Header({
         </div>
 
         {/* USER PROFILE */}
-        <div className="relative z-30">
+        <div className="relative z-[999]">
           <button
             onClick={() => setShowProfileMenu(!showProfileMenu)}
             className="flex items-center gap-2.5 pl-3 pr-2 py-1 border-l border-slate-200 hover:bg-slate-100 rounded-lg"
@@ -148,8 +161,8 @@ export default function Header({
               <User size={16} className="text-white" />
             </div>
             <div className="hidden md:block text-left">
-              <p className="text-sm font-medium">{userName}</p>
-              <p className="text-xs text-slate-500 capitalize">{userRole}</p>
+              <p className="text-sm font-medium">{user.name}</p>
+              <p className="text-xs text-slate-500 capitalize">{user?.role}</p>
             </div>
           </button>
 
@@ -160,24 +173,28 @@ export default function Header({
                 onClick={() => setShowProfileMenu(false)}
               />
 
-              <div className="absolute right-0 mt-2 w-44 bg-white rounded-lg shadow-lg border border-slate-200 z-20 overflow-hidden">
+              <div className="absolute z-[999] right-0 mt-2 w-44 bg-white rounded-lg shadow-lg border border-slate-200 overflow-hidden">
                 <button
-                  className="w-full px-4 py-2 text-sm text-left hover:bg-slate-50"
+                  className="w-full px-4 py-2 outline z-20 cursor-pointer text-sm text-left text-red-600 hover:bg-red-50"
                   onClick={() => {
-                    setShowProfileMenu(false);
-                    navigate("/profile");
-                  }}
-                >
-                  View Profile
-                </button>
+                    const logoutPromise = new Promise((resolve) => {
+                      localStorage.removeItem("token");
+                      localStorage.removeItem("user");
 
-                <button
-                  className="w-full px-4 py-2 text-sm text-left text-red-600 hover:bg-red-50"
-                  onClick={() => {
-                    localStorage.removeItem("token");
-                    localStorage.removeItem("user");
+                      setTimeout(() => {
+                        resolve();
+                      }, 2000); // match your redirect delay
+                    });
 
-                    navigate("/auth/login");
+                    toast.promise(logoutPromise, {
+                      loading: "Logging out...",
+                      success: "Logged out successfully",
+                      error: "Logout failed",
+                    });
+
+                    logoutPromise.then(() => {
+                      navigate("/auth/login");
+                    });
                   }}
                 >
                   Logout

@@ -1,15 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  Save,
-  Loader2,
-  DollarSign,
-  Calendar,
-  Phone,
-  User,
-  Briefcase,
-  Clock,
-  BookOpen,
-} from "lucide-react";
+import { Save, Loader2, Briefcase, Clock, BookOpen } from "lucide-react";
 import Input from "../../components/common/CustomInput";
 import FileUpload from "../../components/common/CustomFileInput";
 import { useRegisterTeacher, useTeacher } from "../../hooks/use.admin";
@@ -19,9 +9,10 @@ import { useNavigate, useSearchParams } from "react-router-dom";
 export default function AddTeacher() {
   const [searchParams] = useSearchParams();
   const id = searchParams.get("id");
-
   const navigate = useNavigate();
+
   const { data: teacherData, isLoading: isFetchingTeacher } = useTeacher(id);
+  const { mutate: registerTeacher, isPending } = useRegisterTeacher();
 
   const [formData, setFormData] = useState({
     employeeId: "",
@@ -37,33 +28,30 @@ export default function AddTeacher() {
 
   const [subjectInput, setSubjectInput] = useState("");
   const [errors, setErrors] = useState({});
-  const [isSubmitting, setIsSubmitting] = useState(false);
-
-  const { mutate: registerTeacher, isPending } = useRegisterTeacher();
 
   // Populate form when editing
   useEffect(() => {
     if (id && teacherData) {
       const teacher = teacherData;
 
-      // Parse subjects if it's a string
+      // Parse subjects
       let parsedSubjects = [];
       if (typeof teacher.subjects === "string") {
         try {
           parsedSubjects = JSON.parse(teacher.subjects);
         } catch (e) {
-          console.error("Error parsing subjects:", e);
           parsedSubjects = [];
         }
       } else if (Array.isArray(teacher.subjects)) {
         parsedSubjects = teacher.subjects;
       }
 
-      // Format joining date for input (YYYY-MM-DD)
+      // Format joining date (YYYY-MM-DD)
       let formattedDate = "";
       if (teacher.joiningDate) {
-        const date = new Date(teacher.joiningDate);
-        formattedDate = date.toISOString().split("T")[0];
+        formattedDate = new Date(teacher.joiningDate)
+          .toISOString()
+          .split("T")[0];
       }
 
       setFormData({
@@ -79,33 +67,46 @@ export default function AddTeacher() {
       });
     }
   }, [id, teacherData]);
+<<<<<<< HEAD
   console.log(formData.image);
+=======
+
+>>>>>>> 974c943 (Haneesh changes)
   const handleChange = (e) => {
     const { name, value } = e.target;
     setFormData((prev) => ({ ...prev, [name]: value }));
+    // Clear error when user types
     if (errors[name]) {
       setErrors((prev) => ({ ...prev, [name]: "" }));
     }
   };
 
   const addSubject = () => {
-    if (
-      subjectInput.trim() &&
-      !formData.subjects.includes(subjectInput.trim())
-    ) {
+    const trimmed = subjectInput.trim();
+    if (trimmed && !formData.subjects.includes(trimmed)) {
       setFormData((prev) => ({
         ...prev,
-        subjects: [...prev.subjects, subjectInput.trim()],
+        subjects: [...prev.subjects, trimmed],
       }));
       setSubjectInput("");
+      // Clear subjects error
+      if (errors.subjects) {
+        setErrors((prev) => ({ ...prev, subjects: "" }));
+      }
     }
   };
 
   const removeSubject = (subjectToRemove) => {
-    setFormData((prev) => ({
-      ...prev,
-      subjects: prev.subjects.filter((s) => s !== subjectToRemove),
-    }));
+    const newSubjects = formData.subjects.filter((s) => s !== subjectToRemove);
+    setFormData((prev) => ({ ...prev, subjects: newSubjects }));
+
+    // Show error if removing last subject
+    if (newSubjects.length === 0) {
+      setErrors((prev) => ({
+        ...prev,
+        subjects: "At least one subject is required",
+      }));
+    }
   };
 
   const handleKeyPress = (e) => {
@@ -118,16 +119,37 @@ export default function AddTeacher() {
   const validateForm = () => {
     const newErrors = {};
 
-    if (!formData.employeeId.trim())
+    // Required fields
+    if (!formData.employeeId.trim()) {
       newErrors.employeeId = "Employee ID is required";
-    if (!formData.image) newErrors.image = "Photo is required";
-    if (!formData.name.trim()) newErrors.name = "Name is required";
-    if (!formData.gender) newErrors.gender = "Gender is required";
-    if (!formData.phone.trim()) newErrors.phone = "Phone number is required";
-    if (formData.subjects.length === 0)
+    }
+
+    if (!formData.image || formData.image === "") {
+      newErrors.image = "Photo is required";
+    }
+
+    if (!formData.name.trim()) {
+      newErrors.name = "Name is required";
+    }
+
+    if (!formData.gender) {
+      newErrors.gender = "Gender is required";
+    }
+
+    // Phone validation
+    if (!formData.phone.trim()) {
+      newErrors.phone = "Phone number is required";
+    } else if (!/^\+?[\d\s\-()]+$/.test(formData.phone)) {
+      newErrors.phone = "Invalid phone number format";
+    }
+
+    if (formData.subjects.length === 0) {
       newErrors.subjects = "At least one subject is required";
-    if (!formData.joiningDate)
+    }
+
+    if (!formData.joiningDate) {
       newErrors.joiningDate = "Joining date is required";
+    }
 
     setErrors(newErrors);
     return Object.keys(newErrors).length === 0;
@@ -137,50 +159,38 @@ export default function AddTeacher() {
     e.preventDefault();
 
     if (!validateForm()) {
+      toast.error("Please fix the errors in the form");
       return;
     }
 
-    setIsSubmitting(true);
+    const submitData = {
+      ...formData,
+      salary: formData.salary ? parseFloat(formData.salary) : null,
+    };
 
-    try {
-      // Prepare data for submission
-      const submitData = {
-        ...formData,
-        salary: formData.salary ? parseFloat(formData.salary) : null,
-      };
-
-      // Add id if updating
-      if (id) {
-        submitData.teacherId = id;
-      }
-
-      registerTeacher(submitData, {
-        onSuccess: () => {
-          toast.success(
-            id
-              ? "Teacher updated successfully!"
-              : "Teacher registered successfully!"
-          );
-          navigate("/teachers");
-        },
-        onError: (error) => {
-          console.error("Registration error:", error);
-          toast.error(
-            id
-              ? "Failed to update teacher. Please try again."
-              : "Failed to register teacher. Please try again."
-          );
-        },
-      });
-    } catch (error) {
-      console.error("Error submitting teacher:", error);
-      toast.error("An unexpected error occurred. Please try again.");
-    } finally {
-      setIsSubmitting(false);
+    if (id) {
+      submitData.teacherId = id;
     }
+
+    registerTeacher(submitData, {
+      onSuccess: () => {
+        toast.success(
+          id
+            ? "Teacher updated successfully!"
+            : "Teacher registered successfully!",
+        );
+        navigate("/teachers");
+      },
+      onError: (error) => {
+        console.error("Registration error:", error);
+        toast.error(
+          id ? "Failed to update teacher" : "Failed to register teacher",
+        );
+      },
+    });
   };
 
-  // Show loading state when fetching teacher data for edit
+  // Loading state
   if (id && isFetchingTeacher) {
     return (
       <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-8 flex items-center justify-center min-h-[400px]">

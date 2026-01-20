@@ -14,6 +14,8 @@ import {
   Loader2,
   Save,
   RefreshCw,
+  AlertTriangle,
+  X,
 } from "lucide-react";
 import {
   useAddSubject,
@@ -22,38 +24,113 @@ import {
   useConfigs,
   useGetSchedule,
   useUpdateSchedule,
+  useDeleteSubject,
 } from "../../hooks/use.admin";
 import SubjectModal from "../../components/UI/SubjectModal";
 import { useParams } from "react-router-dom";
 import toast from "react-hot-toast";
 
+// Delete Confirmation Modal
+const DeleteModal = ({ isOpen, onClose, onConfirm, subject, isDeleting }) => {
+  if (!isOpen || !subject) return null;
+
+  return (
+    <div className="fixed inset-0 bg-black/40 flex items-center justify-center z-50 p-4">
+      <div className="bg-white rounded-xl shadow-2xl max-w-md w-full">
+        {/* Header */}
+        <div className="flex items-start gap-3 p-5 border-b border-gray-200">
+          <div className="shrink-0 w-10 h-10 rounded-full bg-red-100 flex items-center justify-center">
+            <AlertTriangle className="h-5 w-5 text-red-600" />
+          </div>
+          <div className="flex-1">
+            <h3 className="text-lg font-bold text-gray-900">Delete Subject</h3>
+            <p className="text-sm text-gray-600 mt-1">
+              This action cannot be undone
+            </p>
+          </div>
+          <button
+            onClick={onClose}
+            className="shrink-0 p-1 hover:bg-gray-100 rounded transition-colors"
+            disabled={isDeleting}
+          >
+            <X className="h-5 w-5 text-gray-500" />
+          </button>
+        </div>
+
+        {/* Body */}
+        <div className="p-5 space-y-4">
+          {/* Subject Info */}
+          <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
+            <div className="font-semibold text-gray-900">{subject.name}</div>
+            <div className="text-sm text-gray-600 flex items-center gap-1 mt-1">
+              <User className="h-3 w-3" />
+              {subject.teacherName}
+            </div>
+          </div>
+
+          {/* Warning Message */}
+          <div className="text-sm text-gray-700 space-y-2">
+            <p>Deleting this subject will:</p>
+            <ul className="list-disc list-inside space-y-1 text-gray-600 ml-1">
+              <li>Remove it from all schedule slots</li>
+              <li>Permanently delete the subject data</li>
+              <li>Cannot be undone</li>
+            </ul>
+          </div>
+        </div>
+
+        {/* Footer */}
+        <div className="flex gap-3 p-5 border-t border-gray-200 bg-gray-50 rounded-b-xl">
+          <button
+            onClick={onClose}
+            className="flex-1 px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-100 transition-colors font-medium"
+            disabled={isDeleting}
+          >
+            Cancel
+          </button>
+          <button
+            onClick={() => onConfirm(subject.id)}
+            disabled={isDeleting}
+            className="flex-1 px-4 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition-colors font-medium disabled:bg-gray-300 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+          >
+            {isDeleting ? (
+              <>
+                <Loader2 className="h-4 w-4 animate-spin" />
+                Deleting...
+              </>
+            ) : (
+              "Delete Subject"
+            )}
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+};
+
 const calculatePeriodTime = (startTime, period, periodDuration, breaks) => {
   const [hours, minutes] = startTime.split(":").map(Number);
   let totalMinutes = hours * 60 + minutes;
   totalMinutes += (period - 1) * periodDuration;
+
   breaks.forEach((brk) => {
     if (period > brk.afterPeriod) {
       totalMinutes += brk.duration;
     }
   });
+
   const startHour = Math.floor(totalMinutes / 60);
   const startMin = totalMinutes % 60;
   const endTotalMin = totalMinutes + periodDuration;
   const endHour = Math.floor(endTotalMin / 60);
   const endMin = endTotalMin % 60;
+
   return {
-    start: `${String(startHour).padStart(2, "0")}:${String(startMin).padStart(
-      2,
-      "0"
-    )}`,
-    end: `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(
-      2,
-      "0"
-    )}`,
+    start: `${String(startHour).padStart(2, "0")}:${String(startMin).padStart(2, "0")}`,
+    end: `${String(endHour).padStart(2, "0")}:${String(endMin).padStart(2, "0")}`,
   };
 };
 
-// Helper function to transform config data from API
 const transformConfigData = (configsData) => {
   if (!configsData) return null;
 
@@ -83,7 +160,6 @@ const transformConfigData = (configsData) => {
         try {
           config.breaks = JSON.parse(item.value[0]);
         } catch (e) {
-          console.error("Error parsing breaks:", e);
           config.breaks = [];
         }
         break;
@@ -93,14 +169,12 @@ const transformConfigData = (configsData) => {
   return config;
 };
 
-// Helper to transform schedule slots from API to frontend format
 const transformScheduleSlots = (scheduleSlots) => {
   const schedule = {};
 
   if (!scheduleSlots) return schedule;
 
   scheduleSlots.forEach((slot) => {
-    // Only process non-break slots
     if (!slot.isBreak && slot.subjectId) {
       if (!schedule[slot.day]) {
         schedule[slot.day] = {};
@@ -122,11 +196,11 @@ export default function ClassSchedule() {
     isError: configsError,
   } = useConfigs();
 
-  const {
-    data: teachers,
-    isLoading: teachersLoading,
-    isError: teachersError,
-  } = useTeachers(1, 100, {});
+  const { data: teachers, isLoading: teachersLoading } = useTeachers(
+    1,
+    100,
+    {},
+  );
 
   const {
     data: subjectsData,
@@ -143,12 +217,13 @@ export default function ClassSchedule() {
   } = useGetSchedule(classid);
 
   const addSubjectMutation = useAddSubject();
+  const deleteSubjectMutation = useDeleteSubject();
   const updateScheduleMutation = useUpdateSchedule();
 
   // Transform config data
   const config = useMemo(() => transformConfigData(configsData), [configsData]);
 
-  // Transform subjects data to include teacher name
+  // Transform subjects data
   const subjects = useMemo(() => {
     if (!subjectsData) return [];
     return subjectsData.map((subject) => ({
@@ -164,14 +239,17 @@ export default function ClassSchedule() {
   const [editingSubject, setEditingSubject] = useState(null);
   const [isEditMode, setIsEditMode] = useState(false);
   const [schedule, setSchedule] = useState({});
+  const [deleteModal, setDeleteModal] = useState({
+    isOpen: false,
+    subject: null,
+  });
 
-  // Load schedule from API when data is available
+  // Load schedule from API
   useEffect(() => {
     if (scheduleSlots && config) {
       const transformedSchedule = transformScheduleSlots(scheduleSlots);
-
-      // Initialize empty schedule structure
       const initialSchedule = {};
+
       config.weekDays.forEach((day) => {
         initialSchedule[day] = {};
         for (let i = 1; i <= config.periodsPerDay; i++) {
@@ -185,8 +263,29 @@ export default function ClassSchedule() {
 
   const breakPositions = useMemo(
     () => config?.breaks?.map((brk) => brk.afterPeriod) || [],
-    [config]
+    [config],
   );
+
+  const scheduleStats = useMemo(() => {
+    let totalSlots = 0;
+    let filledSlots = 0;
+
+    Object.keys(schedule).forEach((day) => {
+      Object.keys(schedule[day]).forEach((period) => {
+        totalSlots++;
+        if (schedule[day][period]) {
+          filledSlots++;
+        }
+      });
+    });
+
+    return {
+      total: totalSlots,
+      filled: filledSlots,
+      percentage:
+        totalSlots > 0 ? Math.round((filledSlots / totalSlots) * 100) : 0,
+    };
+  }, [schedule]);
 
   const handleScheduleChange = (day, period, subjectId) => {
     setSchedule((prev) => ({
@@ -210,27 +309,24 @@ export default function ClassSchedule() {
       toast.success(
         editingSubject
           ? "Subject updated successfully"
-          : "Subject added successfully"
+          : "Subject added successfully",
       );
+
       setEditingSubject(null);
       setShowSubjectModal(false);
     } catch (error) {
       console.error("Error saving subject:", error);
-      toast.error("Failed to save subject");
+      toast.error(error.response?.data?.message || "Failed to save subject");
     }
   };
 
-  const handleDeleteSubject = async (subjectId) => {
-    if (
-      !window.confirm(
-        "Delete this subject? This will remove it from all schedule slots."
-      )
-    ) {
-      return;
-    }
+  const handleDeleteClick = (subject) => {
+    setDeleteModal({ isOpen: true, subject });
+  };
 
+  const handleDeleteConfirm = async (subjectId) => {
     try {
-      // Remove from local schedule state
+      // Remove from local schedule state first
       const newSchedule = { ...schedule };
       Object.keys(newSchedule).forEach((day) => {
         Object.keys(newSchedule[day]).forEach((period) => {
@@ -241,14 +337,14 @@ export default function ClassSchedule() {
       });
       setSchedule(newSchedule);
 
-      // TODO: Implement delete subject API
-      // await deleteSubjectMutation.mutateAsync(subjectId);
-
+      await deleteSubjectMutation.mutateAsync(subjectId);
       await refetchSubjects();
+
       toast.success("Subject deleted successfully");
+      setDeleteModal({ isOpen: false, subject: null });
     } catch (error) {
       console.error("Error deleting subject:", error);
-      toast.error("Failed to delete subject");
+      toast.error(error.response?.data?.message || "Failed to delete subject");
     }
   };
 
@@ -264,8 +360,24 @@ export default function ClassSchedule() {
       toast.success("Schedule updated successfully");
       setIsEditMode(false);
     } catch (error) {
-      console.error(error);
-      toast.error("Failed to update schedule");
+      console.error("Error updating schedule:", error);
+      toast.error(error.response?.data?.message || "Failed to update schedule");
+    }
+  };
+
+  const handleCancelEdit = () => {
+    setIsEditMode(false);
+    // Reset schedule to saved state
+    if (scheduleSlots && config) {
+      const transformedSchedule = transformScheduleSlots(scheduleSlots);
+      const initialSchedule = {};
+      config.weekDays.forEach((day) => {
+        initialSchedule[day] = {};
+        for (let i = 1; i <= config.periodsPerDay; i++) {
+          initialSchedule[day][i] = transformedSchedule[day]?.[i] || null;
+        }
+      });
+      setSchedule(initialSchedule);
     }
   };
 
@@ -277,28 +389,6 @@ export default function ClassSchedule() {
       toast.error("Failed to refresh data");
     }
   };
-
-  // Calculate schedule statistics
-  const scheduleStats = useMemo(() => {
-    let totalSlots = 0;
-    let filledSlots = 0;
-
-    Object.keys(schedule).forEach((day) => {
-      Object.keys(schedule[day]).forEach((period) => {
-        totalSlots++;
-        if (schedule[day][period]) {
-          filledSlots++;
-        }
-      });
-    });
-
-    return {
-      total: totalSlots,
-      filled: filledSlots,
-      percentage:
-        totalSlots > 0 ? Math.round((filledSlots / totalSlots) * 100) : 0,
-    };
-  }, [schedule]);
 
   // Loading state
   if (configsLoading || subjectsLoading || scheduleLoading) {
@@ -337,7 +427,7 @@ export default function ClassSchedule() {
     );
   }
 
-  // If config is not loaded yet
+  // No config state
   if (!config) {
     return (
       <div className="min-h-screen bg-gray-50 flex items-center justify-center">
@@ -428,7 +518,7 @@ export default function ClassSchedule() {
                     disabled={updateScheduleMutation.isLoading}
                     className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-50 shadow-sm"
                   >
-                    {updateScheduleMutation.isLoading ? (
+                    {updateScheduleMutation.isPending ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
                     ) : (
                       <Save className="h-4 w-4" />
@@ -449,7 +539,7 @@ export default function ClassSchedule() {
           </div>
         </div>
 
-        {/* Subjects Section - Only show in edit mode */}
+        {/* Subjects Section */}
         {isEditMode && (
           <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
             <div className="flex items-center justify-between mb-3">
@@ -507,7 +597,7 @@ export default function ClassSchedule() {
                         <Edit2 className="h-3.5 w-3.5 text-purple-600" />
                       </button>
                       <button
-                        onClick={() => handleDeleteSubject(subject.id)}
+                        onClick={() => handleDeleteClick(subject)}
                         className="p-1 hover:bg-red-100 rounded bg-white shadow-sm"
                         title="Delete subject"
                       >
@@ -549,17 +639,17 @@ export default function ClassSchedule() {
               <tbody>
                 {Array.from(
                   { length: config.periodsPerDay },
-                  (_, i) => i + 1
+                  (_, i) => i + 1,
                 ).map((period) => {
                   const isBreakAfter = breakPositions.includes(period);
                   const breakInfo = config.breaks.find(
-                    (b) => b.afterPeriod === period
+                    (b) => b.afterPeriod === period,
                   );
                   const timeSlot = calculatePeriodTime(
                     config.startTime,
                     period,
                     config.periodDuration,
-                    config.breaks
+                    config.breaks,
                   );
 
                   return (
@@ -576,7 +666,7 @@ export default function ClassSchedule() {
                         </td>
                         {config.weekDays.map((day) => {
                           const selectedSubject = subjects.find(
-                            (s) => s.id === schedule[day]?.[period]
+                            (s) => s.id === schedule[day]?.[period],
                           );
                           return (
                             <td
@@ -591,7 +681,7 @@ export default function ClassSchedule() {
                                       handleScheduleChange(
                                         day,
                                         period,
-                                        e.target.value || null
+                                        e.target.value || null,
                                       )
                                     }
                                     className="w-full px-2 py-2 border border-gray-300 rounded-lg text-sm focus:ring-2 focus:ring-purple-500 focus:outline-none bg-white hover:border-purple-400 transition-colors"
@@ -666,6 +756,7 @@ export default function ClassSchedule() {
         </div>
       </div>
 
+      {/* Modals */}
       <SubjectModal
         isOpen={showSubjectModal}
         onClose={() => {
@@ -675,7 +766,15 @@ export default function ClassSchedule() {
         onSave={handleSaveSubject}
         subject={editingSubject}
         teachers={teachers?.data || []}
-        isLoading={addSubjectMutation.isLoading}
+        isLoading={addSubjectMutation.isPending}
+      />
+
+      <DeleteModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, subject: null })}
+        onConfirm={handleDeleteConfirm}
+        subject={deleteModal.subject}
+        isDeleting={deleteSubjectMutation.isPending}
       />
     </div>
   );

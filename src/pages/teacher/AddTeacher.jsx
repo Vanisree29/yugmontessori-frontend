@@ -190,207 +190,214 @@ export default function AddTeacher() {
   }
 
   return (
-    <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
-      {/* Form */}
-      <form onSubmit={handleSubmit} className="p-6 space-y-5">
-        {/* Profile Photo */}
-        <div className="flex justify-center pb-4 border-b border-gray-200">
-          <FileUpload
-            label="Profile Photo"
-            name="image"
-            onChange={handleChange}
-            required={!id}
-            error={errors.image}
-            accept="image/*"
-            maxSizeMB={3}
-            existingFile={formData.image}
-          />
-        </div>
-
-        {/* Basic Information */}
-        <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-2 border-b border-gray-200">
-            <Briefcase className="h-5 w-5 text-purple-600" />
-            Basic Information
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Input
-              label="Employee ID"
-              name="employeeId"
-              value={formData.employeeId}
-              onChange={handleChange}
-              placeholder="EMP001"
-              required
-              error={errors.employeeId}
-              disabled={!!id}
-            />
-
-            <Input
-              label="Full Name"
-              name="name"
-              value={formData.name}
-              onChange={handleChange}
-              placeholder="John Doe"
-              required
-              error={errors.name}
-            />
-            <Input
-              label="Phone Number"
-              name="phone"
-              type="tel"
-              value={formData.phone}
-              onChange={handleChange}
-              placeholder="+1 (555) 123-4567"
-              required
-              error={errors.phone}
-            />
-
-            <div className="flex flex-col space-y-1.5">
-              <label className="text-sm font-medium text-gray-700">
-                Gender
-                <span className="text-red-500 ml-1">*</span>
-              </label>
-              <select
-                name="gender"
-                value={formData.gender}
+    // <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden">
+    <div className="min-h-screen bg-gray-50">
+      <div className="px-3 py-4 sm:px-0 sm:py-0">
+        <div className="bg-white rounded-xl shadow-lg border border-gray-200 overflow-hidden sm:rounded-none sm:shadow-none sm:border-0">
+          {/* Form */}
+          <form onSubmit={handleSubmit} className="p-6 space-y-5">
+            {/* Profile Photo */}
+            <div className="flex justify-center pb-4 border-b border-gray-200">
+              <FileUpload
+                label="Profile Photo"
+                name="image"
                 onChange={handleChange}
-                required
-                className={`
+                required={!id}
+                error={errors.image}
+                accept="image/*"
+                maxSizeMB={3}
+                existingFile={formData.image}
+              />
+            </div>
+
+            {/* Basic Information */}
+            <div className="space-y-4">
+              <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-2 border-b border-gray-200">
+                <Briefcase className="h-5 w-5 text-purple-600" />
+                Basic Information
+              </h2>
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Input
+                  label="Employee ID"
+                  name="employeeId"
+                  value={formData.employeeId}
+                  onChange={handleChange}
+                  placeholder="EMP001"
+                  required
+                  error={errors.employeeId}
+                  disabled={!!id}
+                />
+
+                <Input
+                  label="Full Name"
+                  name="name"
+                  value={formData.name}
+                  onChange={handleChange}
+                  placeholder="John Doe"
+                  required
+                  error={errors.name}
+                />
+                <Input
+                  label="Phone Number"
+                  name="phone"
+                  type="tel"
+                  value={formData.phone}
+                  onChange={handleChange}
+                  placeholder="+1 (555) 123-4567"
+                  required
+                  error={errors.phone}
+                />
+
+                <div className="flex flex-col space-y-1.5">
+                  <label className="text-sm font-medium text-gray-700">
+                    Gender
+                    <span className="text-red-500 ml-1">*</span>
+                  </label>
+                  <select
+                    name="gender"
+                    value={formData.gender}
+                    onChange={handleChange}
+                    required
+                    className={`
                     px-3 py-2 border rounded-lg text-sm
                     focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent
                     bg-white
                     ${errors.gender ? "border-red-500" : "border-gray-300"}
                   `}
-              >
-                <option value="">Select Gender</option>
-                <option value="male">Male</option>
-                <option value="female">Female</option>
-                <option value="other">Other</option>
-              </select>
-              {errors.gender && (
-                <span className="text-xs text-red-500">{errors.gender}</span>
+                  >
+                    <option value="">Select Gender</option>
+                    <option value="male">Male</option>
+                    <option value="female">Female</option>
+                    <option value="other">Other</option>
+                  </select>
+                  {errors.gender && (
+                    <span className="text-xs text-red-500">
+                      {errors.gender}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            {/* Subjects */}
+            <div className="space-y-3">
+              <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-2 border-b border-gray-200">
+                <BookOpen className="h-5 w-5 text-purple-600" />
+                Subjects Eligible
+              </h2>
+
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={subjectInput}
+                  onChange={(e) => setSubjectInput(e.target.value)}
+                  onKeyPress={handleKeyPress}
+                  placeholder="Enter subject name and press Enter"
+                  className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
+                />
+                <button
+                  type="button"
+                  onClick={addSubject}
+                  className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors"
+                >
+                  Add
+                </button>
+              </div>
+
+              {formData.subjects.length > 0 && (
+                <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
+                  {formData.subjects.map((subject, index) => (
+                    <span
+                      key={index}
+                      className="inline-flex items-center gap-1 px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium"
+                    >
+                      {subject}
+                      <button
+                        type="button"
+                        onClick={() => removeSubject(subject)}
+                        className="ml-1 text-purple-600 hover:text-purple-800"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  ))}
+                </div>
+              )}
+              {errors.subjects && (
+                <span className="text-xs text-red-500">{errors.subjects}</span>
               )}
             </div>
-          </div>
-        </div>
 
-        {/* Subjects */}
-        <div className="space-y-3">
-          <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-2 border-b border-gray-200">
-            <BookOpen className="h-5 w-5 text-purple-600" />
-            Subjects Eligible
-          </h2>
+            {/* Work Details */}
+            <div className="space-y-4">
+              <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-2 border-b border-gray-200">
+                <Clock className="h-5 w-5 text-purple-600" />
+                Work Details
+              </h2>
 
-          <div className="flex gap-2">
-            <input
-              type="text"
-              value={subjectInput}
-              onChange={(e) => setSubjectInput(e.target.value)}
-              onKeyPress={handleKeyPress}
-              placeholder="Enter subject name and press Enter"
-              className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-purple-500"
-            />
-            <button
-              type="button"
-              onClick={addSubject}
-              className="px-4 py-2 bg-purple-600 text-white rounded-lg text-sm font-medium hover:bg-purple-700 transition-colors"
-            >
-              Add
-            </button>
-          </div>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <Input
+                  label="Working Hours"
+                  name="workingHours"
+                  value={formData.workingHours}
+                  onChange={handleChange}
+                  placeholder="9:00 AM - 5:00 PM"
+                  error={errors.workingHours}
+                />
 
-          {formData.subjects.length > 0 && (
-            <div className="flex flex-wrap gap-2 p-3 bg-gray-50 rounded-lg border border-gray-200">
-              {formData.subjects.map((subject, index) => (
-                <span
-                  key={index}
-                  className="inline-flex items-center gap-1 px-3 py-1 bg-purple-100 text-purple-700 rounded-full text-sm font-medium"
-                >
-                  {subject}
-                  <button
-                    type="button"
-                    onClick={() => removeSubject(subject)}
-                    className="ml-1 text-purple-600 hover:text-purple-800"
-                  >
-                    ×
-                  </button>
-                </span>
-              ))}
+                <Input
+                  label="Joining Date"
+                  name="joiningDate"
+                  type="date"
+                  value={formData.joiningDate}
+                  onChange={handleChange}
+                  required
+                  error={errors.joiningDate}
+                />
+                <Input
+                  label="Salary (Optional)"
+                  name="salary"
+                  type="number"
+                  value={formData.salary}
+                  onChange={handleChange}
+                  placeholder="50000"
+                  step="0.01"
+                  error={errors.salary}
+                />
+              </div>
             </div>
-          )}
-          {errors.subjects && (
-            <span className="text-xs text-red-500">{errors.subjects}</span>
-          )}
+
+            {/* Submit Button */}
+            <div className="flex gap-3 pt-4 border-t border-gray-200">
+              <button
+                type="button"
+                onClick={() => navigate("/teachers")}
+                className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={isSubmitting || isPending}
+                className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium hover:from-purple-700 hover:to-indigo-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              >
+                {isSubmitting || isPending ? (
+                  <>
+                    <Loader2 className="h-5 w-5 animate-spin" />
+                    {id ? "Updating..." : "Creating..."}
+                  </>
+                ) : (
+                  <>
+                    <Save className="h-5 w-5" />
+                    {id ? "Update Teacher" : "Create Teacher"}
+                  </>
+                )}
+              </button>
+            </div>
+          </form>
         </div>
-
-        {/* Work Details */}
-        <div className="space-y-4">
-          <h2 className="text-lg font-semibold text-gray-800 flex items-center gap-2 pb-2 border-b border-gray-200">
-            <Clock className="h-5 w-5 text-purple-600" />
-            Work Details
-          </h2>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <Input
-              label="Working Hours"
-              name="workingHours"
-              value={formData.workingHours}
-              onChange={handleChange}
-              placeholder="9:00 AM - 5:00 PM"
-              error={errors.workingHours}
-            />
-
-            <Input
-              label="Joining Date"
-              name="joiningDate"
-              type="date"
-              value={formData.joiningDate}
-              onChange={handleChange}
-              required
-              error={errors.joiningDate}
-            />
-            <Input
-              label="Salary (Optional)"
-              name="salary"
-              type="number"
-              value={formData.salary}
-              onChange={handleChange}
-              placeholder="50000"
-              step="0.01"
-              error={errors.salary}
-            />
-          </div>
-        </div>
-
-        {/* Submit Button */}
-        <div className="flex gap-3 pt-4 border-t border-gray-200">
-          <button
-            type="button"
-            onClick={() => navigate("/teachers")}
-            className="px-6 py-3 border border-gray-300 text-gray-700 rounded-lg font-medium hover:bg-gray-50 transition-colors"
-          >
-            Cancel
-          </button>
-          <button
-            type="submit"
-            disabled={isSubmitting || isPending}
-            className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium hover:from-purple-700 hover:to-indigo-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-          >
-            {isSubmitting || isPending ? (
-              <>
-                <Loader2 className="h-5 w-5 animate-spin" />
-                {id ? "Updating..." : "Creating..."}
-              </>
-            ) : (
-              <>
-                <Save className="h-5 w-5" />
-                {id ? "Update Teacher" : "Create Teacher"}
-              </>
-            )}
-          </button>
-        </div>
-      </form>
+      </div>
     </div>
   );
 }

@@ -136,10 +136,10 @@ export default function MonthlyAttendance() {
 
   return (
     <div className="">
-      <div className="">
+      <div className="outline overflow-x-auto w-[94vw]">
         {/* Header */}
         <div className="bg-white rounded-lg shadow-sm p-3 px-4 mb-2">
-          <div className="flex items-center justify-between">
+          {/* <div className="flex items-center justify-between outline">
             <div>
               <h1 className="text-xl font-bold text-gray-900">
                 Monthly Attendance
@@ -182,6 +182,57 @@ export default function MonthlyAttendance() {
                 <ChevronRight className="w-5 h-5" />
               </button>
             </div>
+          </div> */}
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            {/* LEFT: TITLE */}
+            <div>
+              <h1 className="text-xl font-bold text-gray-900">
+                Monthly Attendance
+              </h1>
+              <p className="text-gray-600 text-sm mt-1">
+                Class: {attendanceData?.className}
+              </p>
+            </div>
+
+            {/* MIDDLE: CLASS DROPDOWN */}
+            <div className="w-full sm:w-auto z-20">
+              <SearchableDropdown
+                label="Class"
+                name="classId"
+                value={selectedClass}
+                onChange={(e) => setSelectedClass(e.target.value)}
+                options={classOptions}
+                valueKey="value"
+                labelKey="label"
+                secondaryLabelKey="secondaryLabel"
+                placeholder="Select class"
+                className="w-full sm:w-56"
+                required
+              />
+            </div>
+
+            {/* RIGHT: MONTH NAVIGATION */}
+            <div className="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto">
+              <button
+                onClick={handlePrevMonth}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+
+              <div className="text-center min-w-[120px]">
+                <p className="text-lg font-semibold text-gray-900">
+                  {monthNames[month - 1]} {year}
+                </p>
+              </div>
+
+              <button
+                onClick={handleNextMonth}
+                className="p-2 hover:bg-gray-100 rounded-lg transition-colors"
+              >
+                <ChevronRight className="w-5 h-5" />
+              </button>
+            </div>
           </div>
         </div>
 
@@ -191,10 +242,10 @@ export default function MonthlyAttendance() {
             <table className="w-full border-collapse">
               <thead>
                 <tr className="bg-gray-50 border-b-2 border-gray-200">
-                  <th className="sticky left-0 z-20 bg-gray-50 px-2 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r border-gray-300">
+                  <th className="sticky left-0 z-10 bg-gray-50 px-2 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r border-gray-300">
                     R.No
                   </th>
-                  <th className="sticky  z-20 bg-gray-50 px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r-2 border-gray-300 min-w-[100px]">
+                  <th className="sticky z-10 bg-gray-50 px-4 py-3 text-left text-xs font-semibold text-gray-700 uppercase tracking-wider border-r-2 border-gray-300 min-w-[100px]">
                     Name
                   </th>
                   {[...Array(daysInMonth)].map((_, i) => (

@@ -53,7 +53,7 @@ export default function Header({
 
   return (
     // <div className="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 sticky top-0 z-10">
-    <div className="min-h-[64px] bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-4 md:px-6 sticky top-0 z-10">
+    <div className="min-h-[64px] bg-white border-b border-slate-200 flex items-center justify-between px-3 sm:px-4 md:px-6 sticky top-0 z-20">
       {/* LEFT */}
       {/* <div className="flex items-center gap-4"> */}
       <div className="flex items-center gap-3 min-w-0">
@@ -65,10 +65,13 @@ export default function Header({
         </button>
 
         <div>
-          <p className="text-lg font-semibold text-slate-900">
+          {/* <p className="text-lg font-semibold text-slate-900"> */}
+          <p className="text-base sm:text-lg font-semibold text-slate-900 truncate max-w-[200px] sm:max-w-none">
             {getPageInfo.title}
           </p>
-          <p className="text-xs text-slate-500">{getPageInfo.subtitle}</p>
+          <p className="text-xs text-slate-500 truncate max-w-[200px] sm:max-w-none">
+            {getPageInfo.subtitle}
+          </p>
         </div>
       </div>
 

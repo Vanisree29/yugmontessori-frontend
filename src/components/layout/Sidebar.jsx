@@ -31,7 +31,7 @@ export default function Sidebar({ collapsed, setCollapsed }) {
 
   return (
     <div
-      className={`h-screen bg-white border-r border-slate-200 transition-all duration-300 flex flex-col ${
+      className={`h-screen bg-white border-r z-[999] relative border-slate-200 transition-all duration-300 flex flex-col ${
         collapsed ? "w-16" : "w-64"
       }`}
     >

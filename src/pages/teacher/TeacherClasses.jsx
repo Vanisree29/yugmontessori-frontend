@@ -81,7 +81,7 @@ export default function TeacherClasses() {
   }
 
   return (
-    <div>
+    <div className="w-full overflow-x-hidden">
       {/* Header Actions */}
       {/* <div className="mb-3 flex items-center  justify-end">
         <div className="flex gap-2">
@@ -121,9 +121,9 @@ export default function TeacherClasses() {
       </div> */}
 
       {/* Timetable */}
-      <div className="bg-white rounded-lg border border-gray-200 overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full border-collapse">
+      <div className="bg-white rounded-lg border border-gray-200">
+        <div className="overflow-x-auto overscroll-x-contain touch-pan-x w-[98vw]">
+          <table className="min-w-max w-full border-collapse">
             <thead>
               <tr className="bg-gradient-to-r from-purple-600 to-purple-700">
                 {daysOrder.map((day) => (

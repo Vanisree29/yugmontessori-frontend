@@ -300,7 +300,7 @@ export default function SettingsPage() {
 
   const renderBreaksField = (field, label) => {
     return (
-      <div className="bg-white rounded-md shadow-sm border border-gray-200 p-4 col-span-2">
+      <div className="bg-white rounded-md shadow-sm border border-gray-200 p-4 col-span-1 sm:col-span-2">
         <div className="mb-3 flex items-center justify-between">
           <div>
             <h3 className="text-sm font-semibold text-gray-900">{label}</h3>
@@ -328,7 +328,7 @@ export default function SettingsPage() {
                 key={index}
                 className="p-3 border border-gray-200 rounded-md bg-gray-50"
               >
-                <div className="grid grid-cols-4 gap-3">
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
                   <div>
                     <label className="block text-xs font-medium text-gray-700 mb-1">
                       After Period
@@ -389,7 +389,7 @@ export default function SettingsPage() {
                     <label className="block text-xs font-medium text-gray-700 mb-1">
                       Label
                     </label>
-                    <div className="flex gap-2">
+                    <div className="flex gap-2 ">
                       <input
                         type="text"
                         value={brk.label || ""}
@@ -397,7 +397,7 @@ export default function SettingsPage() {
                           updateBreak(field, index, "label", e.target.value)
                         }
                         disabled={!isEditing}
-                        className="flex-1 px-2 py-1.5 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-purple-500 outline-none disabled:bg-gray-100"
+                        className="md:w-fit w-36 px-2  py-1.5 text-sm border border-gray-300 rounded focus:ring-1 focus:ring-purple-500  disabled:bg-gray-100"
                       />
                       {isEditing && (
                         <button

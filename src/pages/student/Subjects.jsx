@@ -355,24 +355,30 @@ export default function ClassSchedule() {
   }
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100">
+    <div
+      className="min-h-screen bg-linear-to-br from-gray-50 to-gray-100 px-1 sm:px-0
+     overflow-x-auto w-[94vw]"
+    >
       <div className=" mx-auto space-y-4">
         {/* Header */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-4">
-          <div className="flex items-center justify-between">
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            {/* LEFT SECTION */}
             <div className="flex-1">
               <p className="text-xl font-bold text-gray-900 flex items-center gap-2">
                 <Calendar className="h-6 w-6 text-purple-600" />
                 Class Schedule
               </p>
-              <div className="flex items-center gap-4 mt-2">
-                <p className="text-sm text-gray-600">
-                  {config.periodsPerDay} periods/day • {config.periodDuration}
+
+              <div className="flex flex-wrap items-center gap-2 mt-2">
+                <p className="text-sm text-gray-600 whitespace-nowrap">
+                  {config.periodsPerDay} periods/day • {config.periodDuration}{" "}
                   min each
                 </p>
+
                 <div className="flex items-center gap-2 text-sm">
                   <div className="px-2 py-1 bg-purple-50 text-purple-700 rounded-md font-medium">
-                    {scheduleStats.filled}/{scheduleStats.total} slots filled
+                    {scheduleStats.filled}/{scheduleStats.total} slots
                   </div>
                   <div className="px-2 py-1 bg-green-50 text-green-700 rounded-md font-medium">
                     {scheduleStats.percentage}% complete
@@ -380,23 +386,25 @@ export default function ClassSchedule() {
                 </div>
               </div>
             </div>
-            <div className="flex gap-2">
+
+            {/* RIGHT SECTION (ACTIONS) */}
+            <div className="flex flex-col sm:flex-row gap-2 w-full sm:w-auto">
               <button
                 onClick={handleRefresh}
                 disabled={scheduleLoading}
-                className="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-2 text-sm font-medium disabled:opacity-50"
+                className="px-3 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-50"
               >
                 <RefreshCw
                   className={`h-4 w-4 ${scheduleLoading ? "animate-spin" : ""}`}
                 />
                 Refresh
               </button>
+
               {isEditMode ? (
                 <>
                   <button
                     onClick={() => {
                       setIsEditMode(false);
-                      // Reset schedule to saved state
                       const transformedSchedule =
                         transformScheduleSlots(scheduleSlots);
                       const initialSchedule = {};
@@ -409,15 +417,16 @@ export default function ClassSchedule() {
                       });
                       setSchedule(initialSchedule);
                     }}
-                    className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center gap-2 text-sm font-medium"
+                    className="px-4 py-2 border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 flex items-center justify-center gap-2 text-sm font-medium"
                   >
                     <Eye className="h-4 w-4" />
                     Cancel
                   </button>
+
                   <button
                     onClick={handleSaveSchedule}
                     disabled={updateScheduleMutation.isLoading}
-                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2 text-sm font-medium disabled:opacity-50 disabled:cursor-not-allowed shadow-sm"
+                    className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center justify-center gap-2 text-sm font-medium disabled:opacity-50 shadow-sm"
                   >
                     {updateScheduleMutation.isLoading ? (
                       <Loader2 className="h-4 w-4 animate-spin" />
@@ -430,7 +439,7 @@ export default function ClassSchedule() {
               ) : (
                 <button
                   onClick={() => setIsEditMode(true)}
-                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center gap-2 text-sm font-medium shadow-sm"
+                  className="px-4 py-2 bg-purple-600 text-white rounded-lg hover:bg-purple-700 flex items-center justify-center gap-2 text-sm font-medium shadow-sm"
                 >
                   <Edit className="h-4 w-4" />
                   Edit Schedule
@@ -512,10 +521,16 @@ export default function ClassSchedule() {
           </div>
         )}
 
+        <div className="md:hidden mb-3 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg text-amber-800 text-xs flex items-center gap-2">
+          <RefreshCw className="h-4 w-4" />
+          For best experience, rotate your device to landscape and scroll
+          horizontally
+        </div>
+
         {/* Schedule Table */}
         <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full">
+          <div className="overflow-x-auto md:overflow-x-visible">
+            <table className="w-full min-w-[900px] md:min-w-0">
               <thead>
                 <tr className="bg-gradient-to-r from-purple-50 to-indigo-50">
                   <th className="sticky left-0 z-10 bg-gradient-to-r from-purple-50 to-indigo-50 border-r border-b border-gray-200 px-4 py-3 text-left text-sm font-bold text-gray-800 min-w-[120px]">

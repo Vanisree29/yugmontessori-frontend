@@ -228,11 +228,11 @@ export default function Classes() {
   }
 
   return (
-    <div className="bg-gray-50 p-3">
+    <div className="bg-gray-50 p-2 sm:p-3">
       <div>
         {/* Header */}
         <div className="mb-3 flex items-center justify-end">
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             {!isEditing ? (
               <button
                 onClick={handleEdit}
@@ -277,7 +277,7 @@ export default function Classes() {
         </div>
 
         {/* Classes Grid */}
-        <div className="grid grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
           {classes.map((classItem) => (
             <div
               key={classItem.id}

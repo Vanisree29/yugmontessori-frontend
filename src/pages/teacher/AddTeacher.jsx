@@ -384,10 +384,10 @@ export default function AddTeacher() {
               </button>
               <button
                 type="submit"
-                disabled={isSubmitting || isPending}
-                className="flex-1 px-6 py-3 bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium hover:from-purple-700 hover:to-indigo-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+                disabled={isPending}
+                className="flex-1 px-6 py-3 bg-linear-to-r from-purple-600 to-indigo-600 text-white rounded-lg font-medium hover:from-purple-700 hover:to-indigo-700 transition-all disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
               >
-                {isSubmitting || isPending ? (
+                {isPending ? (
                   <>
                     <Loader2 className="h-5 w-5 animate-spin" />
                     {id ? "Updating..." : "Creating..."}

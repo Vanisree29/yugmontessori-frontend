@@ -76,7 +76,6 @@ export const getTeachers = async (page, limit, filters = {}) => {
   return res.data;
 };
 
-
 export const getStudent = async (id) => {
   try {
     const res = await api.get(`/api/admin/student/${id}`);
@@ -192,6 +191,16 @@ export const sendMessage = async (contacts, message, type) => {
       type: "WHATSAPP",
     });
 
+    return res.data;
+  } catch (error) {
+    console.error(error);
+    return false;
+  }
+};
+
+export const attendanceNotice = async () => {
+  try {
+    const res = await api.get(`/api/admin/attendance/notice`);
     return res.data;
   } catch (error) {
     console.error(error);

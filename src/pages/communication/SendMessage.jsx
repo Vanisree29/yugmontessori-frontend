@@ -12,6 +12,7 @@ import {
 import { useClasses } from "../../hooks/use.admin";
 import SearchableDropdown from "../../components/common/SearchableDropDown";
 import { getPhoneNumbers, sendMessage } from "../../services/admin.service";
+import toast from "react-hot-toast";
 
 export default function SendMessage() {
   const [messageType, setMessageType] = useState("notification");
@@ -112,7 +113,7 @@ export default function SendMessage() {
 
   const checkWhatsAppStatus = async () => {
     try {
-      const response = await fetch("http://localhost:3000/qr");
+      const response = await fetch("https://whatsapp.brandwar.in/qr");
       const data = await response.json();
 
       if (data.status === "ready") {
@@ -145,8 +146,6 @@ export default function SendMessage() {
   };
 
   const handleSend = async () => {
-    console.log(sendTo, selectedClass);
-
     let numbers = [];
 
     // 1️⃣ Collect numbers
@@ -155,14 +154,14 @@ export default function SendMessage() {
       numbers = contacts.map((e) => `91${e}`);
     } else if (sendTo === "class") {
       if (!selectedClass) {
-        alert("Please select a class!");
+        toast.error("Please select a class!");
         return;
       }
       const contacts = await getPhoneNumbers(selectedClass);
       numbers = contacts.map((e) => `91${e}`);
     } else if (sendTo === "student") {
       if (!phoneNumbers) {
-        alert("Please enter at least one phone number!");
+        toast.error("Please enter at least one phone number!");
         return;
       }
       numbers = parsePhoneNumbers(phoneNumbers);
@@ -170,7 +169,7 @@ export default function SendMessage() {
 
     // 2️⃣ Validate numbers
     if (!numbers || numbers.length === 0) {
-      alert("No valid phone numbers found!");
+      toast.error("No valid phone numbers found!");
       return;
     }
 
@@ -180,13 +179,13 @@ export default function SendMessage() {
       : customMessage;
 
     if (!message) {
-      alert("Please select a template or enter a message!");
+      toast.error("Please select a template or enter a message!");
       return;
     }
 
     // 4️⃣ WhatsApp readiness
     if (whatsappStatus !== "ready") {
-      alert("WhatsApp is not connected! Please scan QR code first.");
+      toast.error("WhatsApp is not connected! Please scan QR code first.");
       setShowQr(true);
       return;
     }
@@ -199,7 +198,7 @@ export default function SendMessage() {
       const res = await sendMessage(numbers, message, "WHATSAPP");
 
       if (!res || !res.success) {
-        alert("❌ Failed to send messages!");
+        toast.error("❌ Failed to send messages!");
         return;
       }
 
@@ -208,7 +207,7 @@ export default function SendMessage() {
       const sent = results.filter((r) => r.status === "sent").length;
       const failed = results.filter((r) => r.status === "failed").length;
 
-      alert(`✅ Messages sent!\n\nSent: ${sent}\nFailed: ${failed}`);
+      toast.success("Messages Sent Successfully");
 
       // reset UI
       setCustomMessage("");
@@ -216,7 +215,7 @@ export default function SendMessage() {
       setPhoneNumbers("");
     } catch (error) {
       console.error("Error:", error);
-      alert("❌ Error sending messages!");
+      toast.error("❌ Error sending messages!");
     } finally {
       setSending(false);
       setSendingProgress("");
@@ -298,7 +297,7 @@ export default function SendMessage() {
               <div className="text-center py-8">
                 <p className="text-red-600 mb-4">Could not connect to server</p>
                 <p className="text-sm text-gray-500 mb-4">
-                  Make sure backend is running on localhost:3000
+                  Please contact admin if any issue
                 </p>
                 <button
                   onClick={checkWhatsAppStatus}

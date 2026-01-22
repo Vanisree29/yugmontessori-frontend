@@ -27,10 +27,13 @@ import {
 } from "recharts";
 import { useNavigate } from "react-router-dom";
 import { useAdminDashboard } from "../../hooks/use.admin";
+import { attendanceNotice } from "../../services/admin.service";
+import toast from "react-hot-toast";
 
 export default function Dashboard() {
   const navigate = useNavigate();
   const [hoveredCard, setHoveredCard] = useState(null);
+  const [attendanceButtonLoading, setAttendanceButtonLoading] = useState(false);
 
   const { data, isLoading, isError, error } = useAdminDashboard();
 
@@ -148,6 +151,23 @@ export default function Dashboard() {
     },
   ];
 
+  const handleAttendaneNotice = async () => {
+    try {
+      setAttendanceButtonLoading(true);
+      const res = await attendanceNotice();
+      if (res.alreadySent) {
+        toast.error(res.message);
+      } else {
+        toast.success(res.message);
+      }
+    } catch (error) {
+      console.log(error);
+      toast.error(error?.response?.data?.message || "Something went wrong");
+    } finally {
+      setAttendanceButtonLoading(false);
+    }
+  };
+
   const StatCard = ({ title, value, icon: Icon, subtext, color, id }) => (
     <div
       className={`bg-white rounded-lg shadow-md p-4 transform transition-all duration-300 ${
@@ -162,7 +182,21 @@ export default function Dashboard() {
         </div>
         <h3 className="text-gray-600 font-semibold ">{title}</h3>
       </div>
-      <p className="text-2xl font-bold text-gray-800 mb-1">{value}</p>
+      <div className="flex justify-between items-start">
+        <p className="text-2xl font-bold text-gray-800 mb-1">{value}</p>
+        {title === "Today's Student Attendance" && (
+          <button
+            disabled={attendanceButtonLoading}
+            onClick={handleAttendaneNotice}
+            className={`text-sm cursor-pointer ${attendanceButtonLoading ? "bg-blue-400 cursor-not-allowed" : "bg-blue-600"}  px-2 flex items-center py-1 text-white rounded-sm  font-semibold`}
+          >
+            {attendanceButtonLoading && (
+              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mx-auto"></div>
+            )}
+            Send Notice to parents
+          </button>
+        )}
+      </div>
       <p className="text-xs text-gray-500">{subtext}</p>
     </div>
   );

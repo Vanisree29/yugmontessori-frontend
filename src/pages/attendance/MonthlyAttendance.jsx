@@ -71,6 +71,8 @@ export default function MonthlyAttendance() {
     return { students, attendanceMap };
   };
 
+
+
   const handlePrevMonth = () => {
     if (month === 1) {
       setMonth(12);

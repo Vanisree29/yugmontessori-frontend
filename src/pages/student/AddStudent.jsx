@@ -28,6 +28,8 @@ const AddStudent = () => {
   const { mutate: registerStudent, isPending } = useRegisterStudent();
   const [searchParams] = useSearchParams();
   const id = searchParams.get("id");
+const [fieldErrors, setFieldErrors] = useState({});
+const [checking, setChecking] = useState(false);
 
   const {
     data: student,
@@ -181,10 +183,72 @@ const AddStudent = () => {
     { title: "Parent/Guardian", icon: "3" },
     { title: "Fee Structure", icon: "4" },
   ];
+  const validateStep = () => {
+  switch (currentStep) {
+    case 0: // Student Details
+      if (
+        !formData.admissionNumber ||
+        !formData.fullName ||
+        !formData.classId ||
+        !formData.dateOfBirth ||
+        !formData.gender ||
+        !formData.admissionDate
+      ) {
+        toast.error("Please fill all required student details (*)");
+        return false;
+      }
+      return true;
 
-  const nextStep = () => {
-    if (currentStep < steps.length - 1) setCurrentStep(currentStep + 1);
-  };
+    case 1: // Documents
+      if (!id && !formData.studentImage) {
+        toast.error("Please upload student photo (*)");
+        return false;
+      }
+      return true;
+
+    case 2: // Parent / Guardian
+      if (
+        !formData.fatherName ||
+        !formData.fatherPhone ||
+        !formData.motherName ||
+        !formData.motherPhone
+      ) {
+        toast.error("Please fill all required parent details (*)");
+        return false;
+      }
+      return true;
+
+    case 3: // Fee Structure
+      if (
+        !formData.tuitionFee ||
+        !formData.busFee ||
+        !formData.foodFee ||
+        !formData.libraryFee ||
+        !formData.sportsFee
+      ) {
+        toast.error("Please fill all fee details (*)");
+        return false;
+      }
+      return true;
+
+    default:
+      return true;
+  }
+};
+const nextStep = () => {
+    
+  const isValid = validateStep();
+
+  if (!isValid) return;
+
+  if (currentStep < steps.length - 1) {
+    setCurrentStep(currentStep + 1);
+  }
+};
+
+  // const nextStep = () => {
+  //   if (currentStep < steps.length - 1) setCurrentStep(currentStep + 1);
+  // };
 
   const prevStep = () => {
     if (currentStep > 0) setCurrentStep(currentStep - 1);
@@ -208,12 +272,46 @@ const AddStudent = () => {
         );
         navigate("/students");
       },
+      // onError: (error) => {
+      //   console.error("Registration error:", error);
+      //   toast.error(id ? "Update failed!" : "Registration failed!");
+      // },
       onError: (error) => {
-        console.error("Registration error:", error);
-        toast.error(id ? "Update failed!" : "Registration failed!");
-      },
+  const message =
+    error?.response?.data?.message || "Already exists";
+
+  toast.error(message);
+},
+
     });
   };
+
+//   const checkDuplicate = async (field, value) => {
+//   if (!value) return;
+
+//   try {
+//     setChecking(true);
+
+//     await axios.get("/student/check-duplicate", {
+//       params: {
+//         [field]: value,
+//         classId: formData.classId,
+//         studentId: id,
+//       },
+//     });
+
+//     setFieldErrors((prev) => ({ ...prev, [field]: "" }));
+//   } catch (err) {
+//     if (err.response?.status === 409) {
+//       setFieldErrors((prev) => ({
+//         ...prev,
+//         [field]: err.response.data.message,
+//       }));
+//     }
+//   } finally {
+//     setChecking(false);
+//   }
+// };
 
   const documentTypeOptions = [
     { value: "birth_certificate", label: "Birth Certificate" },
@@ -236,6 +334,8 @@ const AddStudent = () => {
       </div>
     );
   }
+
+  
 
   return (
     <div className="min-h-screen bg-gray-50 overflow-x-hidden">
@@ -332,6 +432,7 @@ const AddStudent = () => {
                       name="rollNumber"
                       value={formData.rollNumber}
                       onChange={handleInputChange}
+        
                     />
                     <Input
                       label="Date of Birth"

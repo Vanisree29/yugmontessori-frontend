@@ -378,7 +378,7 @@ export const teacherMenu = [
   //     },
   //     {
   //       label: "Send Alert",
-  //       link: "/communication/send",
+  //       link: "/communication",
   //       icon: Send,
   //       pageTitle: "Send Alert",
   //       subtitle: "Send notifications to students or parents",

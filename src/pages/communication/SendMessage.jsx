@@ -104,16 +104,23 @@ export default function SendMessage() {
   };
 
   const currentTemplates = templates[messageType] || [];
+useEffect(() => {
+  checkWhatsAppStatus().catch(() => {});
+  const interval = setInterval(() => {
+    checkWhatsAppStatus().catch(() => {});
+  }, 5000);
+  return () => clearInterval(interval);
+}, []);
 
-  useEffect(() => {
-    checkWhatsAppStatus();
-    const interval = setInterval(checkWhatsAppStatus, 5000);
-    return () => clearInterval(interval);
-  }, []);
+  // useEffect(() => {
+  //   checkWhatsAppStatus();
+  //   const interval = setInterval(checkWhatsAppStatus, 5000);
+  //   return () => clearInterval(interval);
+  // }, []);
 
   const checkWhatsAppStatus = async () => {
     try {
-      const response = await fetch("https://whatsapp.brandwar.in/qr");
+      const response = await fetch("http://localhost:5000/qr");
       const data = await response.json();
 
       if (data.status === "ready") {
@@ -228,7 +235,7 @@ export default function SendMessage() {
   };
 
   return (
-    <div className="min-h-screen bg-linear-to-br from-blue-50 to-indigo-100">
+<div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
       {showQr && (
         <div className="fixed inset-0 bg-black/60 bg-opacity-50 flex items-center justify-center z-50 p-4">
           <div className="bg-white rounded-2xl p-8 max-w-md w-full">
@@ -311,7 +318,7 @@ export default function SendMessage() {
         </div>
       )}
 
-      <div className="">
+      <div className="p-8">
         <div className="bg-white rounded-2xl shadow-xl p-6">
           <div className="mb-8">
             <div className="flex justify-between mb-3">
@@ -387,7 +394,7 @@ export default function SendMessage() {
             </select>
           </div>
 
-          <div className="">
+          <div className="mb-8">
             <label className="block text-sm font-semibold text-gray-700 mb-3">
               {selectedTemplate ? "Template Preview" : "Custom Message"}
             </label>
@@ -416,7 +423,7 @@ export default function SendMessage() {
               label="Class"
               name="classId"
               value={selectedClass}
-              onChange={(e) => setSelectedClass(e.target.value)}
+              onChange={(e) => setSelectedClass(e.target?.value)}
               options={classOptions}
               valueKey="value"
               labelKey="label"
@@ -500,12 +507,13 @@ export default function SendMessage() {
           <button
             onClick={handleSend}
             disabled={sending || whatsappStatus !== "ready"}
-            className={`w-full bg-linear-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl ${
+            className={`w-full bg-gradient-to-r from-indigo-600 to-indigo-700 hover:from-indigo-700 hover:to-indigo-800 text-white font-semibold py-4 rounded-xl transition-all flex items-center justify-center gap-2 shadow-lg hover:shadow-xl ${
               sending || whatsappStatus !== "ready"
                 ? "opacity-50 cursor-not-allowed"
                 : ""
             }`}
           >
+
             <Send className="w-5 h-5" />
             {sending ? sendingProgress : `Send Message`}
           </button>

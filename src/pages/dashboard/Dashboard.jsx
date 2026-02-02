@@ -346,7 +346,7 @@ export default function Dashboard() {
           {/* Right Column - Secondary Info */}
           <div className="space-y-4 relative">
             {/* If staff analytics needed then this in mobile devices if not neede below one */}
-            <div className="h-full flex pt-20 font-semibold text-lg justify-center absolute w-full rounded-lg backdrop-blur-md z-10 ">
+            <div className="h-full flex pt-80 font-semibold text-lg justify-center absolute w-full rounded-lg backdrop-blur-md z-10 ">
               {/* <div className="hidden xl:flex absolute inset-0 items-center justify-center font-semibold text-lg backdrop-blur-md z-10 rounded-lg"> */}
               <div>Staff Analytics Coming Soon</div>
             </div>
